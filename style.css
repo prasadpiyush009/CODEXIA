@@ -59,10 +59,10 @@ body::before {
 
 .app-container { display: flex; flex-direction: column; height: 100%; position: relative; }
 
-/* ================= HEADER (CENTERED & FIXED) ================= */
+/* ================= HEADER ================= */
 
 .header {
-  height: 90px; /* Thodi height badhayi padding ke liye */
+  height: 90px; 
   display: flex;
   justify-content: center;
   align-items: center;
