@@ -118,6 +118,7 @@ function handleFile(file) {
 
 // ================= CORE ANALYSIS LOGIC ================= //
 analyzeBtn.addEventListener('click', runAnalysis);
+downloadBtn.addEventListener('click', downloadJSON);
 
 function runAnalysis() {
   if (!rawData.length) return;
@@ -185,7 +186,6 @@ function runAnalysis() {
           const startIndex = path.indexOf(edge.to);
           const cyclePath = path.slice(startIndex);
           if (cyclePath.length >= 3) {
-            // Check if ring is already recorded (using sorted string as key)
             const ringKey = [...cyclePath].sort().join('|');
             const isDuplicate = fraudRings.some(r => [...r.member_accounts].sort().join('|') === ringKey);
             
@@ -202,12 +202,11 @@ function runAnalysis() {
           }
         }
       }
-      // FIXED: Backtracking logic
+      // Backtracking logic //
       recStack.delete(node);
       path.pop(); 
     }
 
-    // FIXED: Actually call the cycle detection function for all accounts
     accounts.forEach(acc => {
       if (!visited.has(acc)) {
         findCycles(acc, []);
@@ -307,12 +306,24 @@ function visualizeGraph(allAccounts, adjList, suspicious, rings) {
 }
 
 function downloadJSON() {
-  if (!detectionResults) return;
-  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(detectionResults, null, 2));
+  if (!detectionResults) {
+    alert("Pehle detection run karo!");
+    return;
+  }
+
+  const data = JSON.stringify(detectionResults, null, 2);
+  
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  
   const a = document.createElement('a');
-  a.href = dataStr;
+  a.href = url;
   a.download = "fraud_report.json";
+  document.body.appendChild(a);
   a.click();
+  
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 initGraph([]);
