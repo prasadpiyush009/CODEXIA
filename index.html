@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DhanRaksha - Money Laundering Detection</title>
+    <link rel="icon" href="/favicon.svg" type="image/x-icon" />
+    <meta name="description" content="Advanced fraud detection system for identifying money laundering rings and suspicious transaction patterns." />
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="DhanRaksha - Money Laundering Detection" />
+    <meta property="og:description" content="Advanced fraud detection system for identifying money laundering rings." />
+    <meta property="og:type" content="website" />
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <header class="header">
+        <div class="header-center-container">
+          <div class="logo">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M12 8v4"/>
+              <path d="M12 16h.01"/>
+            </svg>
+            <h1 class="header-title" style="font-size: 2.2rem; letter-spacing: -1px;">Dhan₹aksha</h1>
+          </div>
+          <p class="header-tagline">
+            Advanced Fraud Detection for Financial Security
+          </p>
+        </div>
+        
+        <div class="header-right">
+          <div class="status-indicator" id="system-status">System Ready</div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <div class="panel upload-panel">
+            <h2>Data Input</h2>
+            <div class="upload-area" id="drop-zone">
+              <input type="file" id="csv-upload" accept=".csv" hidden>
+              <div class="upload-icon">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <p>Drag & Drop CSV or <span class="link-text">Browse</span></p>
+              <div class="file-info" id="file-info"></div>
+            </div>
+            <button id="analyze-btn" class="btn btn-primary" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              Run Detection
+            </button>
+          </div>
+
+          <div class="panel stats-panel">
+            <h2>Analysis Summary</h2>
+            <div class="stat-grid">
+              <div class="stat-card">
+                <span class="stat-label">Analyzed</span>
+                <span class="stat-value" id="stat-total">0</span>
+              </div>
+              <div class="stat-card risk-high">
+                <span class="stat-label">Suspicious</span>
+                <span class="stat-value" id="stat-suspicious">0</span>
+              </div>
+              <div class="stat-card risk-critical">
+                <span class="stat-label">Fraud Rings</span>
+                <span class="stat-value" id="stat-rings">0</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Time (s)</span>
+                <span class="stat-value" id="stat-time">0.00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel actions-panel">
+            <button id="download-json" class="btn btn-secondary" disabled>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export JSON Report
+            </button>
+          </div>
+        </aside>
+
+        <!-- Visualization x-->
+        <section class="visualization-container">
+          <div class="viz-header">
+            <h2>Transaction Network Graph</h2>
+            <div class="viz-legend">
+              <span class="legend-item"><span class="dot normal"></span>Normal</span>
+              <span class="legend-item"><span class="dot suspicious"></span>Suspicious</span>
+              <span class="legend-item"><span class="dot ring"></span>Ring Member</span>
+            </div>
+          </div>
+          <div id="cy" class="cy-container"></div>
+        </section>
+
+        <!-- Details Panel -->
+        <aside class="details-panel">
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="suspicious">Suspicious Accounts</button>
+            <button class="tab-btn" data-tab="rings">Fraud Rings</button>
+          </div>
+          
+          <div class="tab-content active" id="tab-suspicious">
+            <div class="table-container">
+              <table id="suspicious-table">
+                <thead>
+                  <tr>
+                    <th>Account ID</th>
+                    <th>Score</th>
+                    <th>Patterns</th>
+                  </tr>
+                </thead>
+                <tbody>
+                
+                  <tr><td colspan="3" class="empty-state">No data analyzed</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="tab-content" id="tab-rings">
+            <div class="table-container">
+              <table id="rings-table">
+                <thead>
+                  <tr>
+                    <th>Ring ID</th>
+                    <th>Type</th>
+                    <th>Members</th>
+                  </tr>
+                </thead>
+                <tbody>
+                   
+                   <tr><td colspan="3" class="empty-state">No data analyzed</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+    
+    <script type="module" src="/script.js"></script>
+  </body>
+</html>
